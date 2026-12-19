@@ -1,0 +1,46 @@
+Meeting: Loyalty App Requirements Workshop
+Attendees: Thandi Mokoena (Operations Manager, project sponsor), Ruan Botha (IT Lead), Lerato Dlamini (Marketing Manager), Sipho Ndlovu (Store Manager, Rosebank)
+
+Thandi: Thanks for coming. The goal is simple. We want customers to come back more often. Right now we lose regulars to the chain across the road because they have a points card and we don't.
+
+Lerato: From marketing's side, customers must earn one point for every R10 they spend. Ten points gets them a free coffee.
+
+Sipho: And it has to be fast at the till. If the queue backs up at 7am we lose people. Scanning the card or app should be quick.
+
+Ruan: Quick how? Our current POS takes about four seconds per transaction already.
+
+Sipho: I don't know, just fast. Customers shouldn't notice it.
+
+Thandi: Let's note that. Ruan, can the app talk to the existing POS?
+
+Ruan: The POS has an API, so yes. But we must not store card details anywhere in the loyalty system. That's non-negotiable.
+
+Lerato: We also want to send customers a birthday voucher by SMS. That's a big one for us.
+
+Ruan: Then we need explicit consent to store date of birth and phone number. POPIA applies. Customers must opt in to marketing messages.
+
+Lerato: Fine, but I don't want a long sign-up form. Sign-up should take under a minute.
+
+Thandi: Agreed. What about stores without good signal?
+
+Sipho: Rosebank is fine but our Soweto store drops internet a lot. Staff need to be able to capture points even when the network is down.
+
+Ruan: Then the till app must queue transactions offline and sync later.
+
+Lerato: Timeline wise, we'd like to launch before the December holidays. That's when foot traffic peaks.
+
+Ruan: Honestly, with the POS integration and offline sync, I think February is realistic.
+
+Thandi: We'll need to decide on that. Also, managers should be able to see a weekly report of points issued and redeemed per store.
+
+Sipho: Could we have a leaderboard for staff who sign up the most customers? Nice to have, not essential.
+
+Thandi: Let's keep that as a maybe. Points should expire after twelve months of inactivity, that's what finance asked for.
+
+Lerato: Hmm, I'd rather points never expire. It feels unfriendly.
+
+Thandi: Okay, another one to settle. We are not building online ordering in this phase, just loyalty.
+
+Ruan: Makes sense. Should it be an app or a physical card too? Some older customers won't download an app.
+
+Thandi: Good point. I'm not sure yet.
