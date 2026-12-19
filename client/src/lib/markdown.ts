@@ -3,7 +3,7 @@ import type { BrdDraft } from "../types";
 const list = (items: string[]) => (items.length ? items.map((item) => `- ${item}`).join("\n") : "_None recorded._");
 const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\n/g, " ");
 
-export function toMarkdown(brd: BrdDraft): string {
+export function toMarkdown(brd: BrdDraft, version = 1): string {
   const date = new Date().toISOString().slice(0, 10);
 
   const stakeholders = brd.stakeholders.map((s) => `| ${cell(s.name)} | ${cell(s.role)} |`).join("\n");
@@ -40,7 +40,7 @@ export function toMarkdown(brd: BrdDraft): string {
 
   return `# Business Requirements Document: ${brd.projectName}
 
-_Draft generated ${date}. Status: awaiting stakeholder review._
+_Version ${version}, generated ${date}. Status: ${brd.openQuestions.length ? "awaiting stakeholder answers" : "ready for sign-off"}._
 
 ## 1. Executive summary
 

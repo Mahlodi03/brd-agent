@@ -2,7 +2,7 @@
 
 Turn a requirements meeting transcript into a draft Business Requirements Document, plus one follow-up message per stakeholder, so the gaps get closed without another meeting.
 
-## What it does (Phase 1 – MVP)
+## What it does
 
 - Extracts requirements, business rules, constraints, scope, stakeholders and assumptions from a transcript
 - Prioritises with MoSCoW and adds acceptance criteria where the meeting gave them
@@ -10,6 +10,10 @@ Turn a requirements meeting transcript into a draft Business Requirements Docume
 - Groups open questions by stakeholder with a ready-to-send message
 - Verifies that every requirement's source quote really appears in the transcript (guards against invented requirements)
 - Exports the BRD as Markdown with a traceability matrix
+- Gives each stakeholder a personal answer link and a pre-filled email with their questions
+- Reads pasted email replies and matches each part to the right question
+- Merges answers into a new BRD version with a "what changed" summary
+- Saves every BRD and its version history
 
 ## Stack
 
@@ -51,7 +55,9 @@ Restart the server after editing `.env`.
 
 ```
 server/src
-  index.ts      Express API: POST /api/analyze, GET /api/health
+  index.ts      Express API routes
+  projects.ts   Project lifecycle: create, answers, replies, merge
+  store.ts      Saves projects to server/data/projects.json
   agent.ts      Picks the provider (Gemini, Claude or demo)
   providers/    gemini.ts and claude.ts
   schema.ts     JSON schema the model must fill
@@ -61,14 +67,18 @@ server/src
   types.ts      Shared types
 client/src
   App.tsx
-  components/   TranscriptInput, BrdView, RequirementsTable, QuestionsPanel
+  components/   TranscriptInput, BrdView, RequirementsTable, ClarifyPanel, AnswerPage, RecentProjects
   lib/          API client and Markdown export
 sample/transcript.txt
 ```
 
+## Answer links
+
+Answer links point at the address the app runs on. While it runs on `localhost`, they only open on your own computer, which is fine for demos. To send them to real stakeholders, deploy the app to a public URL.
+
 ## Roadmap
 
 1. **MVP** – transcript → draft BRD + open questions ✅
-2. **Async loop** – send questions by email/Slack, merge answers back into the BRD
+2. **Async loop** – answer links, email replies, merge answers into new BRD versions ✅
 3. **Quality** – conflict tracking, version history, section sign-off
 4. **Integrate** – meeting recordings (Whisper + diarization), Jira export

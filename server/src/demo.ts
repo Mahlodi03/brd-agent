@@ -1,4 +1,4 @@
-import type { BrdDraft } from "./types.js";
+import type { Answer, BrdDraft, OpenQuestion } from "./types.js";
 
 export const demoBrd: BrdDraft = {
   projectName: "Coffee Shop Loyalty App",
@@ -192,3 +192,43 @@ export const demoBrd: BrdDraft = {
     }
   ]
 };
+
+export function demoReply(questions: OpenQuestion[], reply: string) {
+  const parts = reply
+    .split(/^\s*\d+[.)]\s*/m)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  if (parts.length > 1 || /^\s*\d+[.)]/.test(reply)) {
+    return questions.slice(0, parts.length).map((q, i) => ({ questionId: q.id, answer: parts[i] }));
+  }
+  return questions.length ? [{ questionId: questions[0].id, answer: reply.trim() }] : [];
+}
+
+export function demoMerge(current: BrdDraft, answers: Answer[]) {
+  const brd: BrdDraft = structuredClone(current);
+  const changeSummary: string[] = [];
+
+  for (const answer of answers) {
+    const question = brd.openQuestions.find((q) => q.id === answer.questionId);
+    if (!question) continue;
+
+    for (const id of question.relatedRequirementIds) {
+      const requirement = brd.requirements.find((r) => r.id === id);
+      if (!requirement) continue;
+      requirement.acceptanceCriteria.push(`Confirmed by ${answer.stakeholder}: ${answer.answer}`);
+      changeSummary.push(`${id}: added acceptance criterion from ${answer.stakeholder}'s answer to ${question.id}`);
+    }
+
+    if (question.reason === "conflict") {
+      const resolved = brd.conflicts.filter((c) => c.relatedRequirementIds.some((id) => question.relatedRequirementIds.includes(id)));
+      brd.conflicts = brd.conflicts.filter((c) => !resolved.includes(c));
+      resolved.forEach((c) => changeSummary.push(`${c.id}: resolved by ${answer.stakeholder}`));
+    }
+
+    brd.openQuestions = brd.openQuestions.filter((q) => q.id !== question.id);
+    changeSummary.push(`${question.id}: answered and closed`);
+  }
+
+  return { brd, changeSummary };
+}

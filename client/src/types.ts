@@ -48,10 +48,55 @@ export interface BrdDraft {
 
 export type Provider = "gemini" | "claude" | "demo";
 
-export interface AnalyzeResult {
+export interface StakeholderLink {
+  name: string;
+  token: string;
+  email: string;
+}
+
+export interface Answer {
+  questionId: string;
+  stakeholder: string;
+  question: string;
+  answer: string;
+  source: "link" | "reply";
+  receivedAt: string;
+  merged: boolean;
+}
+
+export interface BrdVersion {
+  version: number;
   brd: BrdDraft;
-  mode: "live" | "demo";
-  provider: Provider;
+  createdAt: string;
+  changeSummary: string[];
   verifiedCount: number;
   unverifiedCount: number;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  provider: Provider;
+  transcript: string;
+  links: StakeholderLink[];
+  answers: Answer[];
+  versions: BrdVersion[];
+}
+
+export interface ProjectSummary {
+  id: string;
+  name: string;
+  updatedAt: string;
+  version: number;
+  requirements: number;
+  openQuestions: number;
+  pendingAnswers: number;
+}
+
+export interface AnswerPageData {
+  projectName: string;
+  stakeholder: string;
+  questions: { id: string; question: string; answer: string }[];
 }

@@ -75,3 +75,33 @@ export const brdToolSchema = {
     }
   }
 } as const;
+
+export const replySchema = {
+  type: "object",
+  required: ["answers"],
+  properties: {
+    answers: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["questionId", "answer"],
+        properties: {
+          questionId: { type: "string" },
+          answer: { type: "string", description: "The stakeholder's own words that answer this question, copied from the reply." }
+        }
+      }
+    }
+  }
+} as const;
+
+export const mergeSchema = {
+  type: "object",
+  required: ["brd", "changeSummary"],
+  properties: {
+    brd: brdToolSchema,
+    changeSummary: {
+      ...stringList,
+      description: "One short line per change made to the BRD, naming the requirement, conflict or question IDs affected."
+    }
+  }
+} as const;
