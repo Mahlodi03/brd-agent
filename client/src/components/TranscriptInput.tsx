@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { buttonPrimary, field } from "./Brand";
 
 interface Props {
   loading: boolean;
@@ -19,47 +20,54 @@ export function TranscriptInput({ loading, onAnalyze }: Props) {
     setProjectName("Coffee Shop Loyalty App");
   };
 
+  const ready = transcript.trim().length >= 50;
+
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="flex flex-wrap items-end gap-4">
-        <label className="flex-1 min-w-60">
-          <span className="text-sm font-medium text-slate-700">Project name</span>
-          <input
-            value={projectName}
-            onChange={(e) => setProjectName(e.target.value)}
-            placeholder="e.g. Customer Loyalty App"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:outline-none"
-          />
+    <section className="rounded-md border border-rule bg-white">
+      <div className="border-b border-rule px-5 py-4 sm:px-6">
+        <label htmlFor="project-name" className="text-sm font-medium text-ink-soft">
+          Project name
         </label>
-        <label className="cursor-pointer rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-          Upload .txt
-          <input type="file" accept=".txt,.md,.vtt,.srt" className="hidden" onChange={(e) => loadFile(e.target.files?.[0])} />
-        </label>
-        <button type="button" onClick={loadSample} className="rounded-lg px-4 py-2 text-sm font-medium text-indigo-600 hover:bg-indigo-50">
-          Try sample meeting
-        </button>
+        <input
+          id="project-name"
+          value={projectName}
+          onChange={(e) => setProjectName(e.target.value)}
+          placeholder="Customer loyalty app"
+          className="mt-1 w-full border-0 bg-transparent p-0 text-xl font-semibold text-ink placeholder:font-normal placeholder:text-muted focus:outline-none focus-visible:outline-none"
+        />
       </div>
 
-      <label className="mt-4 block">
-        <span className="text-sm font-medium text-slate-700">Meeting transcript</span>
+      <div className="px-5 py-4 sm:px-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <label htmlFor="transcript" className="text-sm font-medium text-ink-soft">
+            Meeting transcript or notes
+          </label>
+          <div className="flex gap-4 text-sm">
+            <button type="button" onClick={loadSample} className="font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+              Try sample meeting
+            </button>
+            <label className="cursor-pointer font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+              Upload a file
+              <input type="file" accept=".txt,.md,.vtt,.srt" className="sr-only" onChange={(e) => loadFile(e.target.files?.[0])} />
+            </label>
+          </div>
+        </div>
         <textarea
+          id="transcript"
           value={transcript}
           onChange={(e) => setTranscript(e.target.value)}
-          rows={12}
-          placeholder="Paste the transcript or notes from your requirements meeting..."
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm focus:border-indigo-500 focus:outline-none"
+          rows={13}
+          placeholder={"Thandi: The goal is to win back regular customers.\nLerato: Customers should earn a point for every R10 they spend.\n..."}
+          className={`${field} mt-2 resize-y text-sm leading-relaxed`}
         />
-      </label>
+      </div>
 
-      <div className="mt-4 flex items-center justify-between">
-        <span className="text-xs text-slate-500">{transcript.length.toLocaleString()} characters</span>
-        <button
-          type="button"
-          disabled={loading || transcript.trim().length < 50}
-          onClick={() => onAnalyze(transcript, projectName)}
-          className="rounded-lg bg-indigo-600 px-5 py-2.5 font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {loading ? "Analysing..." : "Generate BRD draft"}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule bg-canvas/50 px-5 py-4 sm:px-6">
+        <p className="text-sm text-muted">
+          {loading ? "Reading the meeting. This takes up to a minute." : ready ? `${transcript.length.toLocaleString()} characters` : "Speaker names on each line give the best results."}
+        </p>
+        <button type="button" disabled={loading || !ready} onClick={() => onAnalyze(transcript, projectName)} className={buttonPrimary}>
+          {loading ? "Drafting..." : "Generate BRD draft"}
         </button>
       </div>
     </section>

@@ -3,14 +3,14 @@ import { TranscriptInput } from "./components/TranscriptInput";
 import { BrdView } from "./components/BrdView";
 import { RecentProjects } from "./components/RecentProjects";
 import { SignIn } from "./components/SignIn";
+import { TopBar, buttonOnDark } from "./components/Brand";
 import { api } from "./lib/api";
 import type { Project } from "./types";
 
 const projectIdFromUrl = () => new URLSearchParams(window.location.search).get("project");
 
 function setProjectInUrl(id: string | null) {
-  const url = id ? `/?project=${id}` : "/";
-  window.history.pushState(null, "", url);
+  window.history.pushState(null, "", id ? `/?project=${id}` : "/");
 }
 
 export default function App() {
@@ -48,7 +48,7 @@ function Workspace({ onSignOut }: { onSignOut?: () => void }) {
       setProject(await api.getProject(id));
       setProjectInUrl(id);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't open that project.");
+      setError(e instanceof Error ? e.message : "That BRD couldn't be opened.");
       setProjectInUrl(null);
     }
   }, []);
@@ -83,7 +83,7 @@ function Workspace({ onSignOut }: { onSignOut?: () => void }) {
       setProject(created);
       setProjectInUrl(created.id);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof Error ? e.message : "The BRD couldn't be drafted. Try again.");
     } finally {
       setLoading(false);
     }
@@ -91,41 +91,49 @@ function Workspace({ onSignOut }: { onSignOut?: () => void }) {
 
   const goHome = () => {
     setProject(null);
+    setError(null);
     setProjectInUrl(null);
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
-          <button type="button" onClick={goHome} className="text-left">
-            <h1 className="text-xl font-bold text-slate-900">BRD Agent</h1>
-            <p className="text-sm text-slate-600">Turn a requirements meeting into a draft BRD and the follow-up questions that replace the next meeting.</p>
+    <div className="min-h-screen bg-canvas">
+      <TopBar onHome={goHome}>
+        {project && (
+          <button type="button" onClick={goHome} className={buttonOnDark}>
+            New BRD
           </button>
-          <div className="flex items-center gap-2">
-            {project && (
-              <button type="button" onClick={goHome} className="whitespace-nowrap rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                + New BRD
-              </button>
-            )}
-            {onSignOut && (
-              <button type="button" onClick={onSignOut} className="whitespace-nowrap px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-800">
-                Sign out
-              </button>
-            )}
-          </div>
-        </div>
-      </header>
+        )}
+        {onSignOut && (
+          <button type="button" onClick={onSignOut} className="px-3 py-2 text-sm font-medium text-white/70 hover:text-white">
+            Sign out
+          </button>
+        )}
+      </TopBar>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
-        {error && <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</div>}
+      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
+        {error && (
+          <div role="alert" className="mb-6 rounded-md border-l-4 border-conflict bg-conflict-soft px-4 py-3 text-sm text-conflict">
+            {error}
+          </div>
+        )}
         {project ? (
           <BrdView project={project} onChange={setProject} />
         ) : (
-          <>
-            <TranscriptInput loading={loading} onAnalyze={handleAnalyze} />
+          <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div>
+              <h1 className="max-w-2xl text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-[40px]">
+                Paste the meeting. Get the requirements.
+              </h1>
+              <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-soft">
+                The agent drafts the BRD, checks every requirement against what was actually said, and writes each stakeholder's follow-up
+                questions, so nobody needs a second meeting.
+              </p>
+              <div className="mt-8">
+                <TranscriptInput loading={loading} onAnalyze={handleAnalyze} />
+              </div>
+            </div>
             <RecentProjects onOpen={open} />
-          </>
+          </div>
         )}
       </main>
     </div>

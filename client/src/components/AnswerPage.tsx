@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { AnswerPageData } from "../types";
 import { api } from "../lib/api";
+import { TopBar, buttonPrimary, field } from "./Brand";
 
 export function AnswerPage({ token }: { token: string }) {
   const [data, setData] = useState<AnswerPageData | null>(null);
@@ -16,7 +17,7 @@ export function AnswerPage({ token }: { token: string }) {
         setData(page);
         setAnswers(Object.fromEntries(page.questions.map((q) => [q.id, q.answer])));
       })
-      .catch((e) => setError(e instanceof Error ? e.message : "This link could not be loaded."));
+      .catch((e) => setError(e instanceof Error ? e.message : "This link couldn't be opened."));
   }, [token]);
 
   const submit = async () => {
@@ -29,68 +30,82 @@ export function AnswerPage({ token }: { token: string }) {
       );
       setSent(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Your answers could not be sent.");
+      setError(e instanceof Error ? e.message : "Your answers couldn't be sent. Try again.");
     } finally {
       setSending(false);
     }
   };
 
+  const firstName = data?.stakeholder.split(" ")[0];
+
   return (
-    <div className="min-h-screen bg-slate-50 px-6 py-12">
-      <div className="mx-auto max-w-2xl">
-        {!data && !error && <p className="text-slate-500">Loading...</p>}
-        {!data && error && <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-800">{error}</div>}
+    <div className="min-h-screen bg-canvas">
+      <TopBar />
+      <main className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
+        {!data && !error && <p className="text-muted">Loading your questions...</p>}
+        {!data && error && (
+          <div role="alert" className="rounded-md border-l-4 border-conflict bg-conflict-soft px-5 py-4 text-conflict">
+            {error} Ask the person who sent it for a new link.
+          </div>
+        )}
 
         {data && sent && (
-          <div className="rounded-xl border border-emerald-200 bg-white p-8 text-center shadow-sm">
-            <div className="text-4xl">✓</div>
-            <h1 className="mt-3 text-xl font-bold text-slate-900">Thanks, {data.stakeholder.split(" ")[0]}!</h1>
-            <p className="mt-2 text-slate-600">Your answers have been added to the {data.projectName} requirements. You can close this page.</p>
-            <button type="button" onClick={() => setSent(false)} className="mt-4 text-sm font-medium text-indigo-600 hover:underline">
-              Edit my answers
+          <div className="rounded-md border border-rule bg-white px-8 py-10">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-approve-soft text-xl text-approve" aria-hidden="true">
+              ✓
+            </div>
+            <h1 className="mt-5 text-2xl font-semibold text-ink">Thanks, {firstName}. Your answers are in.</h1>
+            <p className="mt-2 leading-relaxed text-ink-soft">They've been added to the {data.projectName} requirements. You can close this page.</p>
+            <button type="button" onClick={() => setSent(false)} className="mt-6 text-sm font-medium text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+              Change my answers
             </button>
           </div>
         )}
 
         {data && !sent && (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-            <p className="text-sm font-medium text-indigo-600">{data.projectName}</p>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">Hi {data.stakeholder.split(" ")[0]}, a few quick questions</h1>
-            <p className="mt-2 text-slate-600">
-              Your answers go straight into the requirements document, so we don't need another meeting. Short answers are perfect.
-            </p>
+          <div className="rounded-md border border-rule bg-white">
+            <div className="border-b border-rule px-6 py-6 sm:px-8">
+              <p className="text-sm font-medium text-ink-soft">{data.projectName}</p>
+              <h1 className="mt-1 text-2xl font-semibold leading-snug text-ink sm:text-[28px]">
+                Hi {firstName}, {data.questions.length === 1 ? "one quick question" : `${data.questions.length} quick questions`}
+              </h1>
+              <p className="mt-2 leading-relaxed text-ink-soft">
+                Your answers go straight into the requirements document, so we can skip the follow-up meeting. Short answers are perfect.
+              </p>
+            </div>
 
             {data.questions.length === 0 ? (
-              <p className="mt-6 text-emerald-700">You have no open questions right now. Thank you!</p>
+              <p className="px-6 py-6 text-approve sm:px-8">You have no open questions right now. Thank you.</p>
             ) : (
-              <div className="mt-6 space-y-5">
+              <div className="space-y-6 px-6 py-6 sm:px-8">
                 {data.questions.map((q, i) => (
-                  <label key={q.id} className="block">
-                    <span className="font-medium text-slate-900">
-                      {i + 1}. {q.question}
-                    </span>
+                  <div key={q.id}>
+                    <label htmlFor={q.id} className="flex gap-3 font-serif text-[17px] leading-relaxed text-ink">
+                      <span className="tabular text-muted">{i + 1}.</span>
+                      <span>{q.question}</span>
+                    </label>
                     <textarea
+                      id={q.id}
                       value={answers[q.id] ?? ""}
                       onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
                       rows={3}
-                      className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:outline-none"
+                      className={`${field} mt-2`}
                     />
-                  </label>
+                  </div>
                 ))}
-                {error && <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</div>}
-                <button
-                  type="button"
-                  onClick={submit}
-                  disabled={sending || !Object.values(answers).some((a) => a.trim())}
-                  className="w-full rounded-lg bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
+                {error && (
+                  <p role="alert" className="text-sm text-conflict">
+                    {error}
+                  </p>
+                )}
+                <button type="button" onClick={submit} disabled={sending || !Object.values(answers).some((a) => a.trim())} className={`${buttonPrimary} w-full py-3`}>
                   {sending ? "Sending..." : "Send answers"}
                 </button>
               </div>
             )}
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }
