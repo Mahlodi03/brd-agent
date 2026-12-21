@@ -4,6 +4,9 @@ import cors from "cors";
 import dns from "node:dns";
 import { activeProvider } from "./agent.js";
 import { listProjects } from "./store.js";
+import { toPdf } from "./exports/pdf.js";
+import { toDocx } from "./exports/docx.js";
+import { fileName } from "./exports/shared.js";
 import {
   BadRequestError,
   NotFoundError,
@@ -76,6 +79,26 @@ app.post(
   "/api/projects/:id/merge",
   route(async (req, res) => {
     res.json(await mergeProject(String(req.params.id)));
+  })
+);
+
+app.get(
+  "/api/projects/:id/export/:format",
+  route(async (req, res) => {
+    const project = await loadProject(String(req.params.id));
+    const requested = Number(req.query.version);
+    const version = project.versions.find((v) => v.version === requested) ?? project.versions[project.versions.length - 1];
+    const format = String(req.params.format);
+
+    if (format !== "pdf" && format !== "docx") throw new BadRequestError("Format must be pdf or docx.");
+
+    const file = format === "pdf" ? await toPdf(version) : await toDocx(version);
+    res.setHeader(
+      "Content-Type",
+      format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    );
+    res.setHeader("Content-Disposition", `attachment; filename="${fileName(version, format)}"`);
+    res.send(file);
   })
 );
 

@@ -9,7 +9,7 @@ Turn a requirements meeting transcript into a draft Business Requirements Docume
 - Flags vague wording, missing detail and stakeholder conflicts
 - Groups open questions by stakeholder with a ready-to-send message
 - Verifies that every requirement's source quote really appears in the transcript (guards against invented requirements)
-- Exports the BRD as Markdown with a traceability matrix
+- Exports the BRD as PDF, Word (.docx) or Markdown, with a traceability matrix
 - Gives each stakeholder a personal answer link and a pre-filled email with their questions
 - Reads pasted email replies and matches each part to the right question
 - Merges answers into a new BRD version with a "what changed" summary

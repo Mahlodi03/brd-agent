@@ -58,9 +58,28 @@ export function BrdView({ project, onChange }: { project: Project; onChange: (pr
             <p className="text-sm text-slate-500">Analysed with {project.provider === "gemini" ? "Google Gemini" : "Claude"}</p>
           )}
         </div>
-        <button type="button" onClick={exportMarkdown} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">
-          Export BRD (.md)
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-slate-500">Export v{current.version}:</span>
+          <a
+            href={`/api/projects/${project.id}/export/pdf?version=${current.version}`}
+            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+          >
+            PDF
+          </a>
+          <a
+            href={`/api/projects/${project.id}/export/docx?version=${current.version}`}
+            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+          >
+            Word
+          </a>
+          <button
+            type="button"
+            onClick={exportMarkdown}
+            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Markdown
+          </button>
+        </div>
       </div>
 
       {current.changeSummary.length > 0 && (
