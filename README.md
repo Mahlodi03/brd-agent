@@ -1,4 +1,4 @@
-# BRD Agent
+# OneMeeting
 
 Turn a requirements meeting transcript into a draft Business Requirements Document, plus one follow-up message per stakeholder, so the gaps get closed without another meeting.
 
