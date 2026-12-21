@@ -2,8 +2,12 @@ import "dotenv/config";
 import express, { type NextFunction, type Request, type Response } from "express";
 import cors from "cors";
 import dns from "node:dns";
+import path from "node:path";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { authEnabled, isSignedIn, requireSignIn, signIn, signOut } from "./auth.js";
 import { activeProvider } from "./agent.js";
-import { listProjects } from "./store.js";
+import { listProjects, storageName } from "./store.js";
 import { toPdf } from "./exports/pdf.js";
 import { toDocx } from "./exports/docx.js";
 import { fileName } from "./exports/shared.js";
@@ -22,7 +26,8 @@ import {
 dns.setDefaultResultOrder("ipv4first");
 
 const app = express();
-app.use(cors());
+app.set("trust proxy", 1);
+if (process.env.NODE_ENV !== "production") app.use(cors());
 app.use(express.json({ limit: "2mb" }));
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
@@ -33,8 +38,17 @@ const route =
 
 app.get("/api/health", (_req, res) => {
   const provider = activeProvider();
-  res.json({ ok: true, mode: provider === "demo" ? "demo" : "live", provider });
+  res.json({ ok: true, mode: provider === "demo" ? "demo" : "live", provider, storage: storageName });
 });
+
+app.get("/api/session", (req, res) => {
+  res.json({ authRequired: authEnabled(), signedIn: isSignedIn(req) });
+});
+
+app.post("/api/login", signIn);
+app.post("/api/logout", signOut);
+
+app.use(["/api/analyze", "/api/projects"], requireSignIn);
 
 app.post(
   "/api/analyze",
@@ -116,6 +130,15 @@ app.post(
     res.json(await submitAnswers(String(req.params.token), answers));
   })
 );
+
+const clientDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../client/dist");
+
+if (existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  app.get(/^(?!\/api\/).*/, (_req, res) => {
+    res.sendFile(path.join(clientDist, "index.html"));
+  });
+}
 
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (error instanceof NotFoundError) {

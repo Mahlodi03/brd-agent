@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { TranscriptInput } from "./components/TranscriptInput";
 import { BrdView } from "./components/BrdView";
 import { RecentProjects } from "./components/RecentProjects";
+import { SignIn } from "./components/SignIn";
 import { api } from "./lib/api";
 import type { Project } from "./types";
 
@@ -13,6 +14,31 @@ function setProjectInUrl(id: string | null) {
 }
 
 export default function App() {
+  const [session, setSession] = useState<{ authRequired: boolean; signedIn: boolean } | null>(null);
+
+  const checkSession = useCallback(() => {
+    api
+      .session()
+      .then(setSession)
+      .catch(() => setSession({ authRequired: false, signedIn: true }));
+  }, []);
+
+  useEffect(checkSession, [checkSession]);
+
+  if (!session) return null;
+  if (!session.signedIn) return <SignIn onSignedIn={checkSession} />;
+
+  const signOut = session.authRequired
+    ? async () => {
+        await api.signOut();
+        checkSession();
+      }
+    : undefined;
+
+  return <Workspace onSignOut={signOut} />;
+}
+
+function Workspace({ onSignOut }: { onSignOut?: () => void }) {
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,11 +102,18 @@ export default function App() {
             <h1 className="text-xl font-bold text-slate-900">BRD Agent</h1>
             <p className="text-sm text-slate-600">Turn a requirements meeting into a draft BRD and the follow-up questions that replace the next meeting.</p>
           </button>
-          {project && (
-            <button type="button" onClick={goHome} className="whitespace-nowrap rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-              + New BRD
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {project && (
+              <button type="button" onClick={goHome} className="whitespace-nowrap rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                + New BRD
+              </button>
+            )}
+            {onSignOut && (
+              <button type="button" onClick={onSignOut} className="whitespace-nowrap px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-800">
+                Sign out
+              </button>
+            )}
+          </div>
         </div>
       </header>
 

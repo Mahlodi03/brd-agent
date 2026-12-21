@@ -13,6 +13,9 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 const send = <T>(method: string, url: string, body: unknown) => request<T>(url, { method, body: JSON.stringify(body) });
 
 export const api = {
+  session: () => request<{ authRequired: boolean; signedIn: boolean }>("/api/session"),
+  signIn: (password: string) => send<{ ok: boolean }>("POST", "/api/login", { password }),
+  signOut: () => send<{ ok: boolean }>("POST", "/api/logout", {}),
   analyze: (transcript: string, projectName: string) => send<Project>("POST", "/api/analyze", { transcript, projectName }),
   listProjects: () => request<ProjectSummary[]>("/api/projects"),
   getProject: (id: string) => request<Project>(`/api/projects/${id}`),

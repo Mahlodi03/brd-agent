@@ -57,7 +57,9 @@ Restart the server after editing `.env`.
 server/src
   index.ts      Express API routes
   projects.ts   Project lifecycle: create, answers, replies, merge
-  store.ts      Saves projects to server/data/projects.json
+  store.ts      Saves projects to MongoDB, or server/data/projects.json locally
+  auth.ts       Password sign-in for the dashboard
+  exports/      PDF and Word generation
   agent.ts      Picks the provider (Gemini, Claude or demo)
   providers/    gemini.ts and claude.ts
   schema.ts     JSON schema the model must fill
@@ -72,9 +74,18 @@ client/src
 sample/transcript.txt
 ```
 
+## Deploy (free)
+
+The app deploys as one Render web service: Express serves the API and the built React app.
+
+1. Create a free MongoDB Atlas cluster, a database user, and allow access from `0.0.0.0/0`. Copy the connection string.
+2. On Render choose **New → Blueprint**, pick this repo, and fill in `GEMINI_API_KEY`, `MONGODB_URI` and `APP_PASSWORD`.
+
+`APP_PASSWORD` protects your dashboard. Stakeholder answer links stay public. Locally, leave `MONGODB_URI` and `APP_PASSWORD` empty to use file storage with no sign-in.
+
 ## Answer links
 
-Answer links point at the address the app runs on. While it runs on `localhost`, they only open on your own computer, which is fine for demos. To send them to real stakeholders, deploy the app to a public URL.
+Answer links point at the address the app runs on. On `localhost` they only open on your own computer; once deployed, they work for anyone.
 
 ## Roadmap
 
