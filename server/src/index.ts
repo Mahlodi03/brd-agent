@@ -176,6 +176,10 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     return;
   }
   console.error(error);
+    if (error instanceof Error && error.name.startsWith("Mongo")) {
+    res.status(503).json({ error: "The app can't reach its database right now. Check the MONGODB_URI setting." });
+    return;
+  }
   res.status(500).json({ error: error instanceof Error ? error.message : "Something went wrong." });
 });
 
