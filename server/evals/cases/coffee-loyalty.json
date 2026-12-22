@@ -1,0 +1,23 @@
+{
+  "name": "Coffee shop loyalty app",
+  "transcript": "../../../sample/transcript.txt",
+  "requirements": [
+    { "label": "Earn one point per R10", "mustMention": ["point", "R10"] },
+    { "label": "Ten points for a free coffee", "mustMention": ["free coffee|ten points|10 points"] },
+    { "label": "Quick scanning at the till", "mustMention": ["quick|fast|seconds|slow"] },
+    { "label": "Integrate with the POS", "mustMention": ["POS|point of sale|point-of-sale"] },
+    { "label": "No card details stored", "mustMention": ["card"] },
+    { "label": "Birthday SMS voucher", "mustMention": ["birthday"] },
+    { "label": "POPIA opt-in consent", "mustMention": ["consent|opt in|opt-in|POPIA"] },
+    { "label": "Sign-up under a minute", "mustMention": ["sign-up|sign up|signup|register"] },
+    { "label": "Offline point capture", "mustMention": ["offline|network"] },
+    { "label": "Weekly store report", "mustMention": ["report"] },
+    { "label": "Staff sign-up leaderboard", "mustMention": ["leaderboard"] },
+    { "label": "Points expiry rule", "mustMention": ["expir"] }
+  ],
+  "conflicts": [
+    { "label": "December vs February launch", "mustMention": ["December|holiday", "February"] },
+    { "label": "Points expiry vs never expire", "mustMention": ["expir"] }
+  ],
+  "outOfScope": [{ "label": "Online ordering", "mustMention": ["online ordering"] }]
+}

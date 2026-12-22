@@ -22,8 +22,10 @@ function generate<T>(provider: LiveProvider, system: string, user: string, schem
 }
 
 export async function extractBrd(provider: Provider, transcript: string, projectName: string): Promise<BrdDraft> {
-  if (provider === "demo") return structuredClone(demoBrd);
-  const brd = await generate<BrdDraft>(provider, systemPrompt, userPrompt(projectName, transcript), brdToolSchema, "record_brd");
+  const brd =
+    provider === "demo"
+      ? structuredClone(demoBrd)
+      : await generate<BrdDraft>(provider, systemPrompt, userPrompt(projectName, transcript), brdToolSchema, "record_brd");
   if (projectName) brd.projectName = projectName;
   return brd;
 }

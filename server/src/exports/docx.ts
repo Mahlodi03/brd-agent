@@ -63,7 +63,11 @@ export async function toDocx(version: BrdVersion): Promise<Buffer> {
     para(r.description),
     para("Acceptance criteria", { bold: true, spacingAfter: 60 }),
     ...bullets(r.acceptanceCriteria),
-    para(`Source: “${r.sourceQuote}”${r.verified ? "" : " (not found in sources; check manually)"}`, { italics: true, color: muted, spacingAfter: 200 })
+    para(r.addedBy ? `Added by ${r.addedBy}` : `Source: “${r.sourceQuote}”${r.verified ? "" : " (not found in sources; check manually)"}`, {
+      italics: true,
+      color: muted,
+      spacingAfter: 200
+    })
   ]);
 
   const document = new Document({
@@ -115,7 +119,7 @@ export async function toDocx(version: BrdVersion): Promise<Buffer> {
           heading("9. Traceability matrix", HeadingLevel.HEADING_1),
           table(
             ["ID", "Requirement", "Priority", "Owner", "Verified"],
-            brd.requirements.map((r) => [r.id, r.title, priorityLabel[r.priority], r.owner, r.verified ? "Yes" : "No"]),
+            brd.requirements.map((r) => [r.id, r.title, priorityLabel[r.priority], r.owner, r.addedBy ? "Added by BA" : r.verified ? "Yes" : "No"]),
             [12, 38, 17, 22, 11]
           )
         ]

@@ -1,5 +1,7 @@
 # OneMeeting
 
+[![CI](https://github.com/Mahlodi03/brd-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Mahlodi03/brd-agent/actions/workflows/ci.yml)
+
 Turn a requirements meeting transcript into a draft Business Requirements Document, plus one follow-up message per stakeholder, so the gaps get closed without another meeting.
 
 ## What it does
@@ -14,6 +16,8 @@ Turn a requirements meeting transcript into a draft Business Requirements Docume
 - Reads pasted email replies and matches each part to the right question
 - Merges answers into a new BRD version with a "what changed" summary
 - Saves every BRD and its version history
+- Lets the BA edit the BRD by hand; every save becomes a new version with a list of what changed
+- Transcribes uploaded meeting recordings (MP3, M4A, WAV, MP4) with Gemini before drafting
 
 ## Stack
 
@@ -61,6 +65,8 @@ server/src
   auth.ts       Sessions, sign-in, sign-up and demo access
   users.ts      Accounts, password hashing and invite codes
   db.ts         MongoDB or file storage for projects, users and invites
+  edits.ts      Applies hand edits and lists the changes
+  transcribe.ts Turns meeting recordings into transcripts with Gemini
   exports/      PDF and Word generation
   agent.ts      Picks the provider (Gemini, Claude or demo)
   providers/    gemini.ts and claude.ts
@@ -71,10 +77,24 @@ server/src
   types.ts      Shared types
 client/src
   App.tsx
-  components/   TranscriptInput, BrdView, RequirementsTable, ClarifyPanel, AnswerPage, RecentProjects
+  components/   TranscriptInput, BrdView, BrdEditor, RequirementsTable, ClarifyPanel, AnswerPage, SignIn, Invites
+server/tests    Unit and API tests (node:test)
+server/evals    Sample meetings and the accuracy scorer
   lib/          API client and Markdown export
 sample/transcript.txt
 ```
+
+## Testing
+
+```bash
+cd server
+npm test          # unit and API tests
+npm run eval      # scores the live AI on three sample meetings
+```
+
+`npm test` covers quote verification, editing, merging, accounts, privacy between users, answer links and exports. It runs on every push through GitHub Actions.
+
+`npm run eval` drafts a BRD for each meeting in `server/evals/cases` with your configured AI and checks it against the requirements, conflicts and out-of-scope items a good BRD must contain. A meeting passes when at least 80% of expected requirements are found, 90% of quotes are verified, half the conflicts are caught, and nothing out of scope is listed as a requirement. Results are saved to `server/evals/results`. Run `npm run eval clinic` to test one meeting.
 
 ## Deploy (free)
 

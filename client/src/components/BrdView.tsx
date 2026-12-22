@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Project } from "../types";
 import { RequirementsTable } from "./RequirementsTable";
 import { ClarifyPanel } from "./ClarifyPanel";
-import { buttonSecondary } from "./Brand";
+import { BrdEditor } from "./BrdEditor";
+import { buttonPrimary, buttonSecondary } from "./Brand";
 import { downloadFile, toMarkdown } from "../lib/markdown";
 
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
@@ -40,6 +41,7 @@ function Fact({ label, value, tone = "text-ink" }: { label: string; value: React
 }
 
 export function BrdView({ project, onChange }: { project: Project; onChange: (project: Project) => void }) {
+  const [editing, setEditing] = useState(false);
   const current = project.versions[project.versions.length - 1];
   const { brd } = current;
   const status = brd.openQuestions.length ? "Awaiting stakeholder answers" : "Ready for sign-off";
@@ -50,6 +52,22 @@ export function BrdView({ project, onChange }: { project: Project; onChange: (pr
   };
 
   const exportHref = (format: "pdf" | "docx") => `/api/projects/${project.id}/export/${format}?version=${current.version}`;
+
+  if (editing) {
+    return (
+      <div className="mx-auto max-w-4xl">
+        <BrdEditor
+          project={project}
+          onCancel={() => setEditing(false)}
+          onSaved={(saved) => {
+            onChange(saved);
+            setEditing(false);
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -170,7 +188,7 @@ export function BrdView({ project, onChange }: { project: Project; onChange: (pr
             <Fact label="Requirements" value={brd.requirements.length} />
             <Fact
               label="Quotes verified"
-              value={`${current.verifiedCount} of ${brd.requirements.length}`}
+              value={`${current.verifiedCount} of ${brd.requirements.filter((r) => !r.addedBy).length}`}
               tone={current.unverifiedCount ? "text-attention" : "text-approve"}
             />
             <Fact label="Conflicts" value={brd.conflicts.length} tone={brd.conflicts.length ? "text-conflict" : "text-approve"} />
@@ -181,7 +199,10 @@ export function BrdView({ project, onChange }: { project: Project; onChange: (pr
               ? "Demo draft, prepared from the sample meeting without calling an AI."
               : `Drafted with ${project.provider === "gemini" ? "Google Gemini" : "Claude"}.`}
           </p>
-          <div className="mt-4 grid grid-cols-3 gap-2">
+          <button type="button" onClick={() => setEditing(true)} className={`${buttonPrimary} mt-4 w-full`}>
+            Edit BRD
+          </button>
+          <div className="mt-2 grid grid-cols-3 gap-2">
             <a href={exportHref("pdf")} className={buttonSecondary}>
               PDF
             </a>

@@ -1,0 +1,20 @@
+{
+  "name": "Clinic online booking",
+  "transcript": "clinic-booking.txt",
+  "requirements": [
+    { "label": "Book online any time", "mustMention": ["book", "online|any time|24/7|day or night"] },
+    { "label": "WhatsApp reminder 24 hours before", "mustMention": ["WhatsApp", "remind"] },
+    { "label": "Cancel or reschedule up to 2 hours before", "mustMention": ["cancel|reschedul"] },
+    { "label": "Patient data kept in South Africa and encrypted", "mustMention": ["South Africa|encrypt|POPIA"] },
+    { "label": "Capture medical aid details", "mustMention": ["medical aid"] },
+    { "label": "Daily schedule per doctor", "mustMention": ["schedule|calendar"] },
+    { "label": "Walk-in queue", "mustMention": ["walk-in|walk in"] },
+    { "label": "Light page for low data and entry-level phones", "mustMention": ["data|slow|light|load|entry-level|low-end"] },
+    { "label": "isiZulu and English", "mustMention": ["isiZulu|Zulu"] }
+  ],
+  "conflicts": [
+    { "label": "No-show fee", "mustMention": ["no-show|no show", "fee"] },
+    { "label": "Integrate now vs standalone first", "mustMention": ["integrat|practice management|standalone"] }
+  ],
+  "outOfScope": [{ "label": "Video consultations", "mustMention": ["video"] }]
+}

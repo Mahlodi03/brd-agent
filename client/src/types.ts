@@ -16,6 +16,7 @@ export interface Requirement {
   owner: string;
   sourceQuote: string;
   verified?: boolean;
+  addedBy?: string;
 }
 
 export interface OpenQuestion {

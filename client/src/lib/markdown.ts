@@ -21,13 +21,13 @@ export function toMarkdown(brd: BrdDraft, version = 1): string {
         "",
         list(r.acceptanceCriteria),
         "",
-        `> Source: "${r.sourceQuote}"${r.verified ? "" : " _(not found in transcript; check manually)_"}`
+        r.addedBy ? `> Added by ${r.addedBy}` : `> Source: "${r.sourceQuote}"${r.verified ? "" : " _(not found in transcript; check manually)_"}`
       ].join("\n")
     )
     .join("\n\n");
 
   const traceability = brd.requirements
-    .map((r) => `| ${r.id} | ${cell(r.title)} | ${r.priority.toUpperCase()} | ${cell(r.owner)} | ${r.verified ? "Yes" : "No"} |`)
+    .map((r) => `| ${r.id} | ${cell(r.title)} | ${r.priority.toUpperCase()} | ${cell(r.owner)} | ${r.addedBy ? "Added by BA" : r.verified ? "Yes" : "No"} |`)
     .join("\n");
 
   const conflicts = brd.conflicts.length

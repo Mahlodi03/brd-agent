@@ -1,0 +1,32 @@
+Meeting: Event Ticketing Requirements, Student Tech Society
+Attendees: Kgosi Molefe (Chairperson, project sponsor), Amara Okafor (Treasurer), Lindo Zulu (Tech Lead), Refilwe Sithole (Events Coordinator)
+
+Kgosi: Selling tickets with a cash box at the door isn't working. We lost track of money at the last three events.
+
+Refilwe: Students must be able to buy tickets online before the event, from their phones.
+
+Amara: They should be able to pay by card or SnapScan. Most students use SnapScan.
+
+Lindo: Each ticket should be a QR code that we scan at the door, so nobody gets in twice with the same ticket.
+
+Refilwe: Members of the society get a student discount, but only after we check their student number against our member list.
+
+Kgosi: Venues have limits. Every event needs a capacity, and sales must stop automatically when it's full.
+
+Refilwe: When an event is sold out, people should be able to join a waiting list and get offered tickets that become available.
+
+Amara: I need a report of income per event, showing tickets sold, discounts given and the total received.
+
+Refilwe: Students should get refunds if they cancel up to 48 hours before the event.
+
+Amara: I disagree. Refunds make the books messy. I want no refunds at all.
+
+Kgosi: We'll need to agree on that.
+
+Lindo: The hall has terrible signal. Scanning at the door must work offline and sync once we're back online.
+
+Lindo: I want to build our own system so members get coding experience.
+
+Kgosi: I'd rather use an existing ticketing platform so it's ready for the first event of the year.
+
+Refilwe: And let's keep the merchandise store out of this. We're not selling hoodies through it, that's a separate project.

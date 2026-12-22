@@ -59,7 +59,9 @@ export async function toPdf(version: BrdVersion): Promise<Buffer> {
       { text: "Acceptance criteria", bold: true, fontSize: 10 },
       bullets(r.acceptanceCriteria),
       {
-        text: [`Source: “${r.sourceQuote}”`, r.verified ? "" : "  (not found in sources; check manually)"],
+        text: r.addedBy
+          ? `Added by ${r.addedBy}`
+          : [`Source: “${r.sourceQuote}”`, r.verified ? "" : "  (not found in sources; check manually)"],
         italics: true,
         color: muted,
         fontSize: 9.5,
@@ -113,7 +115,7 @@ export async function toPdf(version: BrdVersion): Promise<Buffer> {
       heading("9. Traceability matrix"),
       table(
         ["ID", "Requirement", "Priority", "Owner", "Verified"],
-        brd.requirements.map((r) => [r.id, r.title, priorityLabel[r.priority], r.owner, r.verified ? "Yes" : "No"]),
+        brd.requirements.map((r) => [r.id, r.title, priorityLabel[r.priority], r.owner, r.addedBy ? "Added by BA" : r.verified ? "Yes" : "No"]),
         [45, "*", 70, 95, 45]
       )
     ]

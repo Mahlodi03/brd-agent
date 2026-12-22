@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { activeProvider, extractBrd, mapReply, mergeAnswers } from "./agent.js";
 import { verifyQuotes } from "./verify.js";
+import { cleanEdit, describeEdits } from "./edits.js";
 import { canAccess, findByToken, getProject, saveProject } from "./store.js";
 import type { AnswerPageData, BrdDraft, Project, PublicUser } from "./types.js";
 
@@ -99,7 +100,12 @@ export async function mergeProject(user: PublicUser, id: string) {
   const result = await mergeAnswers(project.provider, latest.brd, pending);
   pending.forEach((a) => (a.merged = true));
 
-  const brd: BrdDraft = { ...result.brd, projectName: latest.brd.projectName };
+  const addedBy = new Map(latest.brd.requirements.filter((r) => r.addedBy).map((r) => [r.id, r.addedBy]));
+  const brd: BrdDraft = {
+    ...result.brd,
+    projectName: latest.brd.projectName,
+    requirements: result.brd.requirements.map((r) => (addedBy.has(r.id) ? { ...r, addedBy: addedBy.get(r.id) } : r))
+  };
   const { brd: checked, verifiedCount, unverifiedCount } = verifyQuotes(brd, sourceText(project));
 
   project.versions.push({
@@ -111,6 +117,41 @@ export async function mergeProject(user: PublicUser, id: string) {
     unverifiedCount
   });
   ensureLinks(project);
+  return saveProject(project);
+}
+
+const validTypes = new Set(["functional", "non-functional", "business-rule", "constraint"]);
+const validPriorities = new Set(["must", "should", "could", "wont"]);
+
+export async function saveEdits(user: PublicUser, id: string, edited: BrdDraft, baseVersion: number) {
+  const project = await loadProject(user, id);
+  const latest = current(project);
+  if (baseVersion !== latest.version) {
+    throw new BadRequestError(`Version ${latest.version} was created while you were editing. Cancel, then edit the latest version.`);
+  }
+  const brd = cleanEdit(latest.brd, edited, user.name);
+
+  if (brd.requirements.some((r) => !r.title || !r.description)) throw new BadRequestError("Every requirement needs a title and a description.");
+  if (brd.requirements.some((r) => !validTypes.has(r.type) || !validPriorities.has(r.priority))) throw new BadRequestError("A requirement has an unknown type or priority.");
+  if (new Set(brd.requirements.map((r) => r.id)).size !== brd.requirements.length) throw new BadRequestError("Two requirements share the same ID.");
+
+  const changeSummary = describeEdits(latest.brd, brd, user.name);
+  if (!changeSummary.length) throw new BadRequestError("Nothing has changed.");
+
+  const openIds = new Set(brd.openQuestions.map((q) => q.id));
+  project.answers.forEach((a) => {
+    if (!a.merged && !openIds.has(a.questionId)) a.merged = true;
+  });
+
+  const { brd: checked, verifiedCount, unverifiedCount } = verifyQuotes(brd, sourceText(project));
+  project.versions.push({
+    version: latest.version + 1,
+    brd: checked,
+    createdAt: new Date().toISOString(),
+    changeSummary,
+    verifiedCount,
+    unverifiedCount
+  });
   return saveProject(project);
 }
 

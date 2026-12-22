@@ -1,4 +1,4 @@
-import type { AnswerPageData, Project, ProjectSummary, PublicUser, SessionInfo } from "../types";
+import type { AnswerPageData, BrdDraft, Project, ProjectSummary, PublicUser, SessionInfo } from "../types";
 
 export interface InviteRow {
   code: string;
@@ -35,8 +35,33 @@ export const api = {
   setEmail: (id: string, name: string, email: string) => send<Project>("PUT", `/api/projects/${id}/links`, { name, email }),
   pasteReply: (id: string, stakeholder: string, reply: string) =>
     send<{ project: Project; saved: number }>("POST", `/api/projects/${id}/replies`, { stakeholder, reply }),
+  saveBrd: (id: string, brd: BrdDraft, baseVersion: number) => send<Project>("PUT", `/api/projects/${id}/brd`, { brd, baseVersion }),
   merge: (id: string) => send<Project>("POST", `/api/projects/${id}/merge`, {}),
   getAnswerPage: (token: string) => request<AnswerPageData>(`/api/answer/${token}`),
   submitAnswers: (token: string, answers: { questionId: string; answer: string }[]) =>
     send<{ saved: number }>("POST", `/api/answer/${token}`, { answers })
 };
+
+export function uploadRecording(file: File, onProgress: (percent: number) => void) {
+  return new Promise<{ transcript: string; demo: boolean }>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const form = new FormData();
+    form.append("recording", file);
+    xhr.open("POST", "/api/transcribe");
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
+    };
+    xhr.onload = () => {
+      let data: { transcript?: string; demo?: boolean; error?: string } = {};
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        data = { error: "The server sent an unexpected reply." };
+      }
+      if (xhr.status >= 200 && xhr.status < 300 && data.transcript) resolve({ transcript: data.transcript, demo: Boolean(data.demo) });
+      else reject(new Error(data.error || "The recording couldn't be transcribed."));
+    };
+    xhr.onerror = () => reject(new Error("The upload was interrupted. Check your connection and try again."));
+    xhr.send(form);
+  });
+}

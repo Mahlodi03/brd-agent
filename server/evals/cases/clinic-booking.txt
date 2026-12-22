@@ -1,0 +1,36 @@
+Meeting: Online Booking Requirements, Sunrise Family Clinics
+Attendees: Dr Naledi Khumalo (Clinical Director, project sponsor), Pieter van Wyk (Practice Manager), Ayesha Patel (IT Lead), Zanele Mthembu (Front Desk Lead)
+
+Dr Khumalo: Our phones ring non-stop from seven in the morning. Patients wait on hold and then give up. We need online booking.
+
+Zanele: Yes. Patients must be able to book an appointment online at any time, day or night, not only when the front desk is open.
+
+Pieter: And no-shows are killing us. About one in five patients doesn't arrive. We should send a WhatsApp reminder 24 hours before every appointment.
+
+Zanele: Most of our patients use WhatsApp rather than email, so WhatsApp is right.
+
+Dr Khumalo: The reminder should let them cancel or reschedule with one tap. Cancelling should be allowed up to two hours before the appointment.
+
+Pieter: I also want a R150 no-show fee charged to patients who don't arrive and didn't cancel.
+
+Dr Khumalo: I'm not comfortable with that. Many of our patients are pensioners. I don't want a no-show fee at all.
+
+Pieter: Then we keep losing money. We need to settle it.
+
+Ayesha: From IT's side, patient records must stay on servers in South Africa, and everything must be encrypted. POPIA is strict about health data.
+
+Zanele: When booking, patients should enter their medical aid name and medical aid number so we don't chase it at reception.
+
+Zanele: The front desk needs a daily schedule per doctor on one screen, so we can see who is booked and who is free.
+
+Dr Khumalo: We still take walk-ins. The system must show a walk-in queue next to the booked appointments.
+
+Ayesha: Lots of our patients have entry-level phones and little data. The booking page has to be light and load quickly on a slow connection.
+
+Zanele: It should be available in isiZulu as well as English.
+
+Ayesha: I'd like it to connect to our existing practice management system from day one, so bookings appear there automatically.
+
+Pieter: That will take months. I'd rather launch a standalone booking system first and integrate later.
+
+Dr Khumalo: Let's decide that separately. And to be clear, video consultations are not part of this project. Maybe next year.

@@ -1,0 +1,20 @@
+{
+  "name": "Student society ticketing",
+  "transcript": "society-tickets.txt",
+  "requirements": [
+    { "label": "Buy tickets online", "mustMention": ["ticket", "online|buy|purchase"] },
+    { "label": "Pay by card or SnapScan", "mustMention": ["SnapScan|card"] },
+    { "label": "QR code tickets scanned at the door", "mustMention": ["QR"] },
+    { "label": "Student discount checked against member list", "mustMention": ["discount|student number"] },
+    { "label": "Capacity limit stops sales", "mustMention": ["capacity|sold out|full"] },
+    { "label": "Waiting list", "mustMention": ["waiting list|waitlist|wait list"] },
+    { "label": "Income report per event", "mustMention": ["report|income"] },
+    { "label": "Refund rule", "mustMention": ["refund"] },
+    { "label": "Offline scanning that syncs later", "mustMention": ["offline"] }
+  ],
+  "conflicts": [
+    { "label": "Refunds vs no refunds", "mustMention": ["refund"] },
+    { "label": "Build our own vs existing platform", "mustMention": ["build|existing|platform"] }
+  ],
+  "outOfScope": [{ "label": "Merchandise store", "mustMention": ["merchandise|hoodie"] }]
+}

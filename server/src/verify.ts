@@ -13,6 +13,7 @@ export function verifyQuotes(brd: BrdDraft, transcript: string) {
   let verifiedCount = 0;
 
   const requirements = brd.requirements.map((req) => {
+    if (req.addedBy) return { ...req, verified: false };
     const quote = normalize(req.sourceQuote);
     const verified = quote.length > 0 && source.includes(quote);
     if (verified) verifiedCount++;
@@ -22,6 +23,6 @@ export function verifyQuotes(brd: BrdDraft, transcript: string) {
   return {
     brd: { ...brd, requirements },
     verifiedCount,
-    unverifiedCount: requirements.length - verifiedCount
+    unverifiedCount: requirements.filter((r) => !r.addedBy).length - verifiedCount
   };
 }

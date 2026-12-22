@@ -31,8 +31,8 @@ export function RequirementsTable({ requirements }: { requirements: Requirement[
           <div className="flex items-baseline gap-3 sm:block">
             <div className="tabular text-sm font-semibold text-ink">{r.id}</div>
             <div className={`text-sm font-medium sm:mt-1 ${priorityTone[r.priority]}`}>{priorityLabel[r.priority]}</div>
-            <div className={`text-xs font-medium sm:mt-2 ${r.verified ? "text-approve" : "text-attention"}`}>
-              {r.verified ? "✓ Verified" : "Check quote"}
+            <div className={`text-xs font-medium sm:mt-2 ${r.addedBy ? "text-ink-soft" : r.verified ? "text-approve" : "text-attention"}`}>
+              {r.addedBy ? "Added by hand" : r.verified ? "✓ Verified" : "Check quote"}
             </div>
           </div>
 
@@ -55,12 +55,18 @@ export function RequirementsTable({ requirements }: { requirements: Requirement[
               <p className="mt-3 text-sm text-attention">No acceptance criteria yet.</p>
             )}
 
-            <figure className="mt-3 border-l-2 border-rule pl-3">
-              <blockquote className="font-serif text-[15px] italic leading-relaxed text-ink-soft">“{r.sourceQuote}”</blockquote>
-              <figcaption className="mt-1 text-xs text-muted">
-                {r.owner}, {typeLabel[r.type].toLowerCase()}
-              </figcaption>
-            </figure>
+            {r.addedBy ? (
+              <p className="mt-3 text-xs text-muted">
+                Added by {r.addedBy}. Owner: {r.owner || "not set"}, {typeLabel[r.type].toLowerCase()}
+              </p>
+            ) : (
+              <figure className="mt-3 border-l-2 border-rule pl-3">
+                <blockquote className="font-serif text-[15px] italic leading-relaxed text-ink-soft">“{r.sourceQuote}”</blockquote>
+                <figcaption className="mt-1 text-xs text-muted">
+                  {r.owner}, {typeLabel[r.type].toLowerCase()}
+                </figcaption>
+              </figure>
+            )}
           </div>
         </li>
       ))}
