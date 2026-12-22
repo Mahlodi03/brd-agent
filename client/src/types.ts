@@ -75,6 +75,8 @@ export interface BrdVersion {
 
 export interface Project {
   id: string;
+  ownerId: string;
+  expiresAt?: string;
   name: string;
   createdAt: string;
   updatedAt: string;
@@ -99,4 +101,31 @@ export interface AnswerPageData {
   projectName: string;
   stakeholder: string;
   questions: { id: string; question: string; answer: string }[];
+}
+
+export type Role = "admin" | "member" | "demo";
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  passwordHash: string;
+  createdAt: string;
+  expiresAt?: string;
+}
+
+export type PublicUser = Pick<User, "id" | "name" | "email" | "role">;
+
+export interface Invite {
+  id: string;
+  createdBy: string;
+  createdAt: string;
+  usedBy?: string;
+  usedAt?: string;
+}
+
+export interface SessionInfo {
+  authRequired: boolean;
+  user: PublicUser | null;
 }

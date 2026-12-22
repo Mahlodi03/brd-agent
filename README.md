@@ -58,7 +58,9 @@ server/src
   index.ts      Express API routes
   projects.ts   Project lifecycle: create, answers, replies, merge
   store.ts      Saves projects to MongoDB, or server/data/projects.json locally
-  auth.ts       Password sign-in for the dashboard
+  auth.ts       Sessions, sign-in, sign-up and demo access
+  users.ts      Accounts, password hashing and invite codes
+  db.ts         MongoDB or file storage for projects, users and invites
   exports/      PDF and Word generation
   agent.ts      Picks the provider (Gemini, Claude or demo)
   providers/    gemini.ts and claude.ts
@@ -81,7 +83,9 @@ The app deploys as one Render web service: Express serves the API and the built 
 1. Create a free MongoDB Atlas cluster, a database user, and allow access from `0.0.0.0/0`. Copy the connection string.
 2. On Render choose **New → Blueprint**, pick this repo, and fill in `GEMINI_API_KEY`, `MONGODB_URI` and `APP_PASSWORD`.
 
-`APP_PASSWORD` protects your dashboard. Stakeholder answer links stay public. Locally, leave `MONGODB_URI` and `APP_PASSWORD` empty to use file storage with no sign-in.
+`APP_PASSWORD` is the owner code. Create the first account with it as the invite code to become the admin, then invite others from **Invite people**. Each person sees only their own BRDs. Visitors can click **Try the demo** for a private sample workspace that never calls the AI and deletes itself after 24 hours. Stakeholder answer links stay public.
+
+Locally, leave `MONGODB_URI` and `APP_PASSWORD` empty to use file storage with no sign-in.
 
 ## Answer links
 

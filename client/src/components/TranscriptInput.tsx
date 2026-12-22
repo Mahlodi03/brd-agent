@@ -3,10 +3,11 @@ import { buttonPrimary, field } from "./Brand";
 
 interface Props {
   loading: boolean;
+  demo?: boolean;
   onAnalyze: (transcript: string, projectName: string) => void;
 }
 
-export function TranscriptInput({ loading, onAnalyze }: Props) {
+export function TranscriptInput({ loading, demo = false, onAnalyze }: Props) {
   const [transcript, setTranscript] = useState("");
   const [projectName, setProjectName] = useState("");
 
@@ -64,7 +65,7 @@ export function TranscriptInput({ loading, onAnalyze }: Props) {
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule bg-canvas/50 px-5 py-4 sm:px-6">
         <p className="text-sm text-muted">
-          {loading ? "Reading the meeting. This takes up to a minute." : ready ? `${transcript.length.toLocaleString()} characters` : "Speaker names on each line give the best results."}
+          {loading ? "Reading the meeting. This takes up to a minute." : demo && !ready ? "Click Try sample meeting to start the demo." : ready ? `${transcript.length.toLocaleString()} characters` : "Speaker names on each line give the best results."}
         </p>
         <button type="button" disabled={loading || !ready} onClick={() => onAnalyze(transcript, projectName)} className={buttonPrimary}>
           {loading ? "Drafting..." : "Generate BRD draft"}

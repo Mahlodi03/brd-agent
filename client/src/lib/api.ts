@@ -1,4 +1,11 @@
-import type { AnswerPageData, Project, ProjectSummary } from "../types";
+import type { AnswerPageData, Project, ProjectSummary, PublicUser, SessionInfo } from "../types";
+
+export interface InviteRow {
+  code: string;
+  createdAt: string;
+  usedAt: string | null;
+  usedBy: string | null;
+}
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -13,9 +20,15 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 const send = <T>(method: string, url: string, body: unknown) => request<T>(url, { method, body: JSON.stringify(body) });
 
 export const api = {
-  session: () => request<{ authRequired: boolean; signedIn: boolean }>("/api/session"),
-  signIn: (password: string) => send<{ ok: boolean }>("POST", "/api/login", { password }),
+  session: () => request<SessionInfo>("/api/session"),
+  signIn: (email: string, password: string) => send<PublicUser>("POST", "/api/login", { email, password }),
+  register: (name: string, email: string, password: string, inviteCode: string) =>
+    send<PublicUser>("POST", "/api/register", { name, email, password, inviteCode }),
+  startDemo: () => send<PublicUser>("POST", "/api/demo", {}),
   signOut: () => send<{ ok: boolean }>("POST", "/api/logout", {}),
+  listInvites: () => request<InviteRow[]>("/api/invites"),
+  createInvite: () => send<{ code: string }>("POST", "/api/invites", {}),
+  deleteInvite: (code: string) => send<{ ok: boolean }>("DELETE", `/api/invites/${code}`, {}),
   analyze: (transcript: string, projectName: string) => send<Project>("POST", "/api/analyze", { transcript, projectName }),
   listProjects: () => request<ProjectSummary[]>("/api/projects"),
   getProject: (id: string) => request<Project>(`/api/projects/${id}`),

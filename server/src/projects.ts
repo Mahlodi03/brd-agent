@@ -1,8 +1,8 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { activeProvider, extractBrd, mapReply, mergeAnswers } from "./agent.js";
 import { verifyQuotes } from "./verify.js";
-import { findByToken, getProject, saveProject } from "./store.js";
-import type { AnswerPageData, BrdDraft, Project } from "./types.js";
+import { canAccess, findByToken, getProject, saveProject } from "./store.js";
+import type { AnswerPageData, BrdDraft, Project, PublicUser } from "./types.js";
 
 export class NotFoundError extends Error {}
 export class BadRequestError extends Error {}
@@ -40,23 +40,26 @@ function upsertAnswer(project: Project, stakeholder: string, questionId: string,
   return true;
 }
 
-export async function loadProject(id: string) {
+export async function loadProject(user: PublicUser, id: string) {
   const project = await getProject(id);
-  if (!project) throw new NotFoundError("Project not found.");
+  if (!project || !canAccess(project, user)) throw new NotFoundError("That BRD doesn't exist, or it belongs to someone else.");
   return project;
 }
 
-export async function createProject(transcript: string, projectName: string) {
-  const brd = await extractBrd(transcript, projectName);
+export async function createProject(user: PublicUser, transcript: string, projectName: string) {
+  const provider = user.role === "demo" ? "demo" : activeProvider();
+  const brd = await extractBrd(provider, transcript, projectName);
   const { brd: checked, verifiedCount, unverifiedCount } = verifyQuotes(brd, transcript);
   const now = new Date().toISOString();
 
   const project: Project = {
     id: randomUUID(),
+    ownerId: user.id,
+    ...(user.role === "demo" ? { expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() } : {}),
     name: checked.projectName,
     createdAt: now,
     updatedAt: now,
-    provider: activeProvider(),
+    provider,
     transcript,
     links: [],
     answers: [],
@@ -66,20 +69,20 @@ export async function createProject(transcript: string, projectName: string) {
   return saveProject(project);
 }
 
-export async function setEmail(id: string, name: string, email: string) {
-  const project = await loadProject(id);
+export async function setEmail(user: PublicUser, id: string, name: string, email: string) {
+  const project = await loadProject(user, id);
   const link = project.links.find((l) => l.name === name);
   if (!link) throw new NotFoundError("Stakeholder not found.");
   link.email = email.trim();
   return saveProject(project);
 }
 
-export async function addPastedReply(id: string, stakeholder: string, reply: string) {
-  const project = await loadProject(id);
+export async function addPastedReply(user: PublicUser, id: string, stakeholder: string, reply: string) {
+  const project = await loadProject(user, id);
   const questions = current(project).brd.openQuestions.filter((q) => q.askStakeholder === stakeholder);
   if (!questions.length) throw new BadRequestError(`${stakeholder} has no open questions.`);
 
-  const mapped = await mapReply(stakeholder, questions, reply);
+  const mapped = await mapReply(project.provider, stakeholder, questions, reply);
   const saved = mapped.filter((a) => upsertAnswer(project, stakeholder, a.questionId, a.answer, "reply")).length;
   if (!saved) throw new BadRequestError("Couldn't match that reply to any of the open questions.");
 
@@ -87,13 +90,13 @@ export async function addPastedReply(id: string, stakeholder: string, reply: str
   return { project, saved };
 }
 
-export async function mergeProject(id: string) {
-  const project = await loadProject(id);
+export async function mergeProject(user: PublicUser, id: string) {
+  const project = await loadProject(user, id);
   const pending = project.answers.filter((a) => !a.merged);
   if (!pending.length) throw new BadRequestError("There are no new answers to merge.");
 
   const latest = current(project);
-  const result = await mergeAnswers(latest.brd, pending);
+  const result = await mergeAnswers(project.provider, latest.brd, pending);
   pending.forEach((a) => (a.merged = true));
 
   const brd: BrdDraft = { ...result.brd, projectName: latest.brd.projectName };

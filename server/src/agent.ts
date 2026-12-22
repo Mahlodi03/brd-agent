@@ -21,16 +21,14 @@ function generate<T>(provider: LiveProvider, system: string, user: string, schem
   return provider === "claude" ? claudeJson<T>(system, user, schema, name) : geminiJson<T>(system, user, schema);
 }
 
-export async function extractBrd(transcript: string, projectName: string): Promise<BrdDraft> {
-  const provider = activeProvider();
+export async function extractBrd(provider: Provider, transcript: string, projectName: string): Promise<BrdDraft> {
   if (provider === "demo") return structuredClone(demoBrd);
   const brd = await generate<BrdDraft>(provider, systemPrompt, userPrompt(projectName, transcript), brdToolSchema, "record_brd");
   if (projectName) brd.projectName = projectName;
   return brd;
 }
 
-export async function mapReply(stakeholder: string, questions: OpenQuestion[], reply: string) {
-  const provider = activeProvider();
+export async function mapReply(provider: Provider, stakeholder: string, questions: OpenQuestion[], reply: string) {
   if (provider === "demo") return demoReply(questions, reply);
   const result = await generate<{ answers: { questionId: string; answer: string }[] }>(
     provider,
@@ -43,8 +41,7 @@ export async function mapReply(stakeholder: string, questions: OpenQuestion[], r
   return result.answers.filter((a) => ids.has(a.questionId) && a.answer.trim());
 }
 
-export async function mergeAnswers(brd: BrdDraft, answers: Answer[]) {
-  const provider = activeProvider();
+export async function mergeAnswers(provider: Provider, brd: BrdDraft, answers: Answer[]) {
   if (provider === "demo") return demoMerge(brd, answers);
   return generate<{ brd: BrdDraft; changeSummary: string[] }>(
     provider,

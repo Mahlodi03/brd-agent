@@ -178,7 +178,7 @@ export function BrdView({ project, onChange }: { project: Project; onChange: (pr
           </dl>
           <p className="mt-3 text-xs text-muted">
             {project.provider === "demo"
-              ? "Demo mode. Add an API key to server/.env to analyse your own meetings."
+              ? "Demo draft, prepared from the sample meeting without calling an AI."
               : `Drafted with ${project.provider === "gemini" ? "Google Gemini" : "Claude"}.`}
           </p>
           <div className="mt-4 grid grid-cols-3 gap-2">

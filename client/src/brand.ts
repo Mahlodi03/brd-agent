@@ -1,4 +1,4 @@
 export const brand = {
-   name: "OneMeeting",
+  name: "OneMeeting",
   tagline: "One requirements meeting is enough."
 };

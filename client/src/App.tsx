@@ -3,9 +3,10 @@ import { TranscriptInput } from "./components/TranscriptInput";
 import { BrdView } from "./components/BrdView";
 import { RecentProjects } from "./components/RecentProjects";
 import { SignIn } from "./components/SignIn";
+import { Invites } from "./components/Invites";
 import { TopBar, buttonOnDark } from "./components/Brand";
 import { api } from "./lib/api";
-import type { Project } from "./types";
+import type { Project, PublicUser, SessionInfo } from "./types";
 
 const projectIdFromUrl = () => new URLSearchParams(window.location.search).get("project");
 
@@ -14,31 +15,33 @@ function setProjectInUrl(id: string | null) {
 }
 
 export default function App() {
-  const [session, setSession] = useState<{ authRequired: boolean; signedIn: boolean } | null>(null);
+  const [session, setSession] = useState<SessionInfo | null>(null);
 
   const checkSession = useCallback(() => {
     api
       .session()
       .then(setSession)
-      .catch(() => setSession({ authRequired: false, signedIn: true }));
+      .catch(() => setSession({ authRequired: false, user: { id: "local", name: "You", email: "", role: "admin" } }));
   }, []);
 
   useEffect(checkSession, [checkSession]);
 
   if (!session) return null;
-  if (!session.signedIn) return <SignIn onSignedIn={checkSession} />;
+  if (!session.user) return <SignIn onSignedIn={checkSession} />;
 
   const signOut = session.authRequired
     ? async () => {
         await api.signOut();
+        window.history.replaceState(null, "", "/");
         checkSession();
       }
     : undefined;
 
-  return <Workspace onSignOut={signOut} />;
+  return <Workspace key={session.user.id} user={session.user} accounts={session.authRequired} onSignOut={signOut} />;
 }
 
-function Workspace({ onSignOut }: { onSignOut?: () => void }) {
+function Workspace({ user, accounts, onSignOut }: { user: PublicUser; accounts: boolean; onSignOut?: () => void }) {
+  const [view, setView] = useState<"home" | "invites">("home");
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,24 +94,47 @@ function Workspace({ onSignOut }: { onSignOut?: () => void }) {
 
   const goHome = () => {
     setProject(null);
+    setView("home");
     setError(null);
     setProjectInUrl(null);
   };
 
+  const openInvites = () => {
+    setProject(null);
+    setView("invites");
+    setError(null);
+    setProjectInUrl(null);
+  };
+
+  const isDemo = user.role === "demo";
+
   return (
     <div className="min-h-screen bg-canvas">
       <TopBar onHome={goHome}>
-        {project && (
+        {(project || view !== "home") && (
           <button type="button" onClick={goHome} className={buttonOnDark}>
             New BRD
           </button>
         )}
+        {accounts && user.role === "admin" && view !== "invites" && (
+          <button type="button" onClick={openInvites} className="hidden px-3 py-2 text-sm font-medium text-white/80 hover:text-white sm:block">
+            Invite people
+          </button>
+        )}
         {onSignOut && (
           <button type="button" onClick={onSignOut} className="px-3 py-2 text-sm font-medium text-white/70 hover:text-white">
-            Sign out
+            {isDemo ? "Leave demo" : "Sign out"}
           </button>
         )}
       </TopBar>
+
+      {isDemo && (
+        <div className="border-b border-attention/20 bg-attention-soft">
+          <p className="mx-auto max-w-7xl px-5 py-2.5 text-sm text-ink sm:px-8">
+            You're in the demo. Drafts always use the sample meeting, nothing is sent to an AI, and your workspace clears itself after 24 hours.
+          </p>
+        </div>
+      )}
 
       <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
         {error && (
@@ -116,11 +142,14 @@ function Workspace({ onSignOut }: { onSignOut?: () => void }) {
             {error}
           </div>
         )}
-        {project ? (
+        {view === "invites" ? (
+          <Invites />
+        ) : project ? (
           <BrdView project={project} onChange={setProject} />
         ) : (
           <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div>
+              {accounts && !isDemo && <p className="mb-2 text-sm font-medium text-ink-soft">Hi {user.name.split(" ")[0]}.</p>}
               <h1 className="max-w-2xl text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-[40px]">
                 Paste the meeting. Get the requirements.
               </h1>
@@ -129,7 +158,7 @@ function Workspace({ onSignOut }: { onSignOut?: () => void }) {
                 questions, so nobody needs a second meeting.
               </p>
               <div className="mt-8">
-                <TranscriptInput loading={loading} onAnalyze={handleAnalyze} />
+                <TranscriptInput loading={loading} onAnalyze={handleAnalyze} demo={isDemo} />
               </div>
             </div>
             <RecentProjects onOpen={open} />
