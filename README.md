@@ -19,6 +19,7 @@ Turn a requirements meeting transcript into a draft Business Requirements Docume
 - Lets the BA edit the BRD by hand; every save becomes a new version with a list of what changed
 - Transcribes uploaded meeting recordings (MP3, M4A, WAV, MP4) with Gemini before drafting
 
+
 ## Stack
 
 | Layer | Tech |
